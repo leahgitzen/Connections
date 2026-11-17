@@ -1,19 +1,21 @@
-#include "../engine.h"
+#include "engine.h"
 
 enum state {start, play, over};
 state screen;
 
 // Colors
-color originalFill, hoverFill, pressFill;
+color originalFill, pressFill, connection1, connection2, connection3, connection4;
 
 Engine::Engine() : keys() {
     this->initWindow();
     this->initShaders();
     this->initShapes();
 
-    originalFill = {1, 0, 0, 1};
-    hoverFill.vec = originalFill.vec + vec4{0.5, 0.5, 0.5, 0};
-    pressFill.vec = originalFill.vec - vec4{0.5, 0.5, 0.5, 0};
+    originalFill = {0.92f, 0.90f, 0.87f, 1.0f};
+    pressFill.vec = {0.35f, 0.35f, 0.33f, 1.0f};
+
+    //TODO: change colors
+
 }
 
 Engine::~Engine() {}
@@ -120,12 +122,11 @@ void Engine::processInput() {
 
     // Mouse position is inverted because the origin of the window is in the top left corner
 
+    // TODO: keep button clicked
     if (screen == play) {
         if (buttonOverlapsMouse) {
             if (mousePressed) {
                 spawnButton->setColor(pressFill);
-            } else {
-                spawnButton->setColor(hoverFill);
             }
         } else {
             spawnButton->setColor(originalFill);
