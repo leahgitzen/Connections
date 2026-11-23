@@ -11,6 +11,15 @@ struct Tile {
     bool selected = false;
 };
 
+struct SolvedGroup {
+    int catID;
+    string title;
+    string wordsLine;
+    unique_ptr<Rect> banner;
+};
+
+vector<SolvedGroup> solvedGroups;
+
 vector<Tile> tiles;
 vector<string> categoryNames;
 unique_ptr<Rect> submitButton;
@@ -19,6 +28,8 @@ int mistakesRemaining = 4;
 int solvedCount = 0;
 string message = "";
 bool won = false;
+
+// TODO: change ugly font, and probably the word position
 
 // Colors
 color originalFill, pressFill, connection1, connection2, connection3, connection4, backColor, buttonFill, textDark, textLight;;
@@ -91,8 +102,57 @@ void Engine::initShaders() {
 }
 
 void Engine::initShapes() {
-    // red spawn button centered in the top left corner
-    spawnButton = make_unique<Rect>(shapeShader, vec2{width/2,height/2}, vec2{100, 50}, color{1, 0, 0, 1});
+    tiles.clear();
+    mistakesRemaining = 4;
+    solvedCount = 0;
+    message = "Create four groups of four!";
+    won = false;
+
+    categoryNames = {
+        "PROGRAMMING LANGUAGES",
+        "THINGS THAT ARE RED",
+        "PLANETS",
+        "COFFEE DRINKS"
+    };
+
+    // TODO: has to be sighted (?) may change
+    std::vector<std::pair<std::string, int>> wordPool = {
+        {"C++", 0}, {"PYTHON", 0}, {"JAVA", 0}, {"RUST", 0},
+        {"APPLE", 1}, {"RUBY", 1}, {"MARS", 1}, {"CHERRY", 1},
+        {"VENUS", 2}, {"EARTH", 2}, {"SATURN", 2}, {"URANUS", 2},
+        {"LATTE", 3}, {"MOCHA", 3}, {"ESPRESSO", 3}, {"CORTADO", 3}
+    };
+
+    std::random_device rd;
+    std::mt19937 g(rd());
+    std::shuffle(wordPool.begin(), wordPool.end(), g);
+
+    float tileW = 140.0f;
+    float tileH = 70.0f;
+    float padding = 12.0f;
+    float gridWidth = (4 * tileW) + (3 * padding);
+    float gridHeight = (4 * tileH) + (3 * padding);
+
+    float startX = (width - gridWidth) / 2.0f + (tileW / 2.0f);
+    float startY = (height + gridHeight) / 2.0f - (tileH / 2.0f) + 30.0f;
+
+    for (int i = 0; i < 16; ++i) {
+        int row = i / 4;
+        int col = i % 4;
+        vec2 pos = {
+            startX + col * (tileW + padding),
+            startY - row * (tileH + padding)
+        };
+
+        Tile t;
+        t.rect = make_unique<Rect>(shapeShader, pos, vec2{tileW, tileH}, originalFill);
+        t.word = wordPool[i].first;
+        t.categoryId = wordPool[i].second;
+        tiles.push_back(std::move(t));
+    }
+
+    submitButton = make_unique<Rect>(shapeShader, vec2{width / 2.0f + 85.0f, 75.0f}, vec2{140.0f, 45.0f}, buttonFill);
+    deselectButton = make_unique<Rect>(shapeShader, vec2{width / 2.0f - 85.0f, 75.0f}, vec2{140.0f, 45.0f}, buttonFill);
 }
 
 void Engine::processInput() {
@@ -118,61 +178,100 @@ void Engine::processInput() {
     }
     // Hint: The index is GLFW_KEY_S
 
-    if (screen == play) {
-        float speed = 5.0f;
-        vec2 pos = spawnButton->getPos();
-        vec2 size = spawnButton->getSize();
-
-        if (keys[GLFW_KEY_UP])    pos.y -= speed;
-        if (keys[GLFW_KEY_DOWN])  pos.y += speed;
-        if (keys[GLFW_KEY_LEFT])  pos.x -= speed;
-        if (keys[GLFW_KEY_RIGHT]) pos.x += speed;
-
-        float halfW = size.x / 2.0f;
-        float halfH = size.y / 2.0f;
-        pos.x = std::max(halfW, std::min(pos.x, width - halfW));
-        pos.y = std::max(halfH, std::min(pos.y, height - halfH));
-
-        spawnButton->setPos(pos);
-    }
-
     MouseY = height - MouseY; // Invert y-axis of mouse position
     // Hint: one of the indices is GLFW_KEY_UP
-    bool buttonOverlapsMouse = spawnButton->isOverlapping(vec2(MouseX, MouseY));
+
+    if (screen == over && keys[GLFW_KEY_R]) { // restart game
+        initShapes();
+        screen = play;
+    }
+
     bool mousePressed = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+    vec2 mousePos(MouseX, MouseY);
 
+    if (screen == play && mousePressedLastFrame && !mousePressed) {
+        vec2 mousePos(MouseX, MouseY);
 
-    // Mouse position is inverted because the origin of the window is in the top left corner
+        int selectedCount = 0;
+        for (const auto& t : tiles) {
+            if (t.isSelected) selectedCount++;
+        }
 
-    // TODO: keep button clicked
-    if (screen == play) {
-        if (buttonOverlapsMouse) {
-            if (mousePressed) {
-                spawnButton->setColor(pressFill);
+        for (auto& t : tiles) {
+            if (!t.isSolved && t.rect->isOverlapping(mousePos)) {
+                if (t.isSelected) {
+                    t.isSelected = false;
+                    t.rect->setColor(originalFill);
+                } else if (selectedCount < 4) {
+                    t.isSelected = true;
+                    t.rect->setColor(pressFill);
+                }
             }
-        } else {
-            spawnButton->setColor(originalFill);
-        }
-
-        // Check if button was released this frame (pressed last frame, not pressed now, and mouse is over it)
-        if (mousePressedLastFrame && !mousePressed && buttonOverlapsMouse) {
-            spawnConfetti();
         }
     }
 
-        // Save mousePressed for next frame
-        mousePressedLastFrame = mousePressed;
+    if (deselectButton->isOverlapping(mousePos)) {
+        for (auto& t : tiles) {
+            if (!t.isSolved) {
+                t.isSelected = false;
+                t.rect->setColor(originalFill);
+            }
+        }
     }
+
+    if (submitButton->isOverlapping(mousePos)) {
+        vector<Tile*> selectedTiles;
+        for (auto& t : tiles) {
+            if (t.isSelected) selectedTiles.push_back(&t);
+        }
+
+        if (selectedTiles.size() == 4) {
+            int targetCat = selectedTiles[0]->categoryId;
+            int matchCount = 0;
+            for (auto* t : selectedTiles) {
+                if (t->categoryId == targetCat) matchCount++;
+            }
+
+            if (matchCount == 4) {
+                // correct group
+                color catColors[4] = {connection1, connection2, connection3, connection4};
+                for (auto* t : selectedTiles) {
+                    t->isSolved = true;
+                    t->isSelected = false;
+                    t->rect->setColor(catColors[targetCat]);
+                }
+                solvedCount++;
+                message = "Found: " + categoryNames[targetCat];
+            } else {
+                // incorrect group
+                mistakesRemaining--;
+                // one away
+                int counts[4] = {0, 0, 0, 0};
+                for (auto* t : selectedTiles) counts[t->categoryId]++;
+                bool oneAway = (counts[0] == 3 || counts[1] == 3 || counts[2] == 3 || counts[3] == 3);
+
+                message = oneAway ? "One away!" : "Incorrect guess.";
+            }
+        }
+    }
+    mousePressedLastFrame = mousePressed;
+}
 
     void Engine::update() {
         // Calculate delta time
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
-        if (confetti.size() >= 100) {
-            screen = over;
+
+        if (screen == play) {
+            if (solvedCount == 4) {
+                won = true;
+                screen = over;
+            } else if (mistakesRemaining <= 0) {
+                won = false;
+                screen = over;
+            }
         }
-        // If the size of the confetti vector reaches 100, change screen to over
     }
 
     void Engine::render() {
@@ -185,38 +284,51 @@ void Engine::processInput() {
         // Render differently depending on screen
         switch (screen) {
             case start: {
-                string message = "Press s to start";
-                float scale = 1.0f;
-                float textWidth;
-                textWidth = message.length() * 12 * scale;
-                // (12 * message.length()) is the offset to center text.
-                // 12 pixels is the width of each character scaled by 1.
-                // NOTE: This line changes the shader being used to the font shader.
-                //  If you want to draw shapes again after drawing text,
-                //  you'll need to call shapeShader.use() again first.
-                this->fontRenderer->renderText(message, width/2 - (12 * message.length()), height/2, projection, 1, vec3{1, 1, 1});
+                string title = "CONNECTIONS";
+                string startPrompt = "Press s to start";
+                fontRenderer->renderText(title, width / 2.0f - (title.length() * 12.0f), height / 2.0f + 30.0f, PROJECTION, 1.0f, vec3{0.1f, 0.1f, 0.1f});
+                fontRenderer->renderText(startPrompt, width / 2.0f - (startPrompt.length() * 9.0f), height / 2.0f - 20.0f, PROJECTION, 0.75f, vec3{0.3f, 0.3f, 0.3f});
                 break;
             }
             case play: {
-                for (const auto &piece : confetti) {
-                    piece->setUniforms();
-                    piece->draw();
+                for (const auto& t : tiles) {
+                    shapeShader.use();
+                    t.rect->setUniforms();
+                    t.rect->draw();
+
+                    // center word TODO: fix
+                    float textScale = 0.55f;
+                    float textW = t.word.length() * 12.0f * textScale;
+                    vec3 textColor = t.isSelected ? vec3{1.0f, 1.0f, 1.0f} : vec3{0.1f, 0.1f, 0.1f};
+                    fontRenderer->renderText(t.word, t.rect->getPos().x - (textW / 2.0f), t.rect->getPos().y - 6.0f, PROJECTION, textScale, textColor);
                 }
 
-                spawnButton->setUniforms();
-                spawnButton->draw();
-
                 shapeShader.use();
+                submitButton->setUniforms();
+                submitButton->draw();
+                deselectButton->setUniforms();
+                deselectButton->draw();
 
-                // Render font on top of spawn button
-                fontRenderer->renderText("Spawn", spawnButton->getPos().x - 30, spawnButton->getPos().y - 5, projection, 0.5, vec3{1, 1, 1});
+                fontRenderer->renderText("SUBMIT", submitButton->getPos().x - 36.0f, submitButton->getPos().y - 6.0f, PROJECTION, 0.5f, vec3{1, 1, 1});
+                fontRenderer->renderText("DESELECT", deselectButton->getPos().x - 48.0f, deselectButton->getPos().y - 6.0f, PROJECTION, 0.5f, vec3{1, 1, 1});
+
+                float statusW = message.length() * 12.0f * 0.6f;
+                fontRenderer->renderText(message, (width / 2.0f) - (statusW / 2.0f), height - 45.0f, PROJECTION, 0.6f, vec3{0.1f, 0.1f, 0.1f});
+
+                string mistakesText = "Mistakes remaining: " + std::to_string(mistakesRemaining);
+                float mistakesW = mistakesText.length() * 12.0f * 0.55f;
+                fontRenderer->renderText(mistakesText, (width / 2.0f) - (mistakesW / 2.0f), 130.0f, PROJECTION, 0.55f, vec3{0.2f, 0.2f, 0.2f});
                 break;
             }
+
             case over: {
-                string message = "You win!";
-                float scale = 1.0f;
-                float textWidth = message.length() * 12 * scale;
-                fontRenderer->renderText(message, (width / 2.0f) - (textWidth / 2.0f), height / 2.0f, PROJECTION, scale, vec3{1, 1, 1});
+                string message = won ? "Splendid! You won!" : "Next time! Out of guesses.";
+                string restart = "Press R to play again";
+                float msgW = message.length() * 12.0f * 0.9f;
+                float resW = restart.length() * 12.0f * 0.6f;
+
+                fontRenderer->renderText(message, (width / 2.0f) - (msgW / 2.0f), height / 2.0f + 20.0f, PROJECTION, 0.9f, vec3{0.1f, 0.1f, 0.1f});
+                fontRenderer->renderText(restart, (width / 2.0f) - (resW / 2.0f), height / 2.0f - 30.0f, PROJECTION, 0.6f, vec3{0.3f, 0.3f, 0.3f});
                 break;
             }
         }
@@ -224,14 +336,9 @@ void Engine::processInput() {
         glfwSwapBuffers(window);
     }
 
+//TODO: update location method
 
-void Engine::spawnConfetti() {
-    vec2 pos = {rand() % (int)width, rand() % (int)height};
-    float confettiSize = 1.0f + (confetti.size() % 100);
-    vec2 size = {confettiSize, confettiSize};
-    color color = {float(rand() % 10 / 10.0), float(rand() % 10 / 10.0), float(rand() % 10 / 10.0), 1.0f};
-    confetti.push_back(make_unique<Rect>(shapeShader, pos, size, color));
-}
+
 
 bool Engine::shouldClose() {
     return glfwWindowShouldClose(window);

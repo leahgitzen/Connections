@@ -5,6 +5,10 @@
 #include <memory>
 #include <iostream>
 #include <GLFW/glfw3.h>
+#include <string>
+#include <algorithm>
+#include <random>
+#include <utility>
 
 #include "shader/shaderManager.h"
 #include "font/fontRenderer.h"
@@ -50,6 +54,24 @@ private:
 
     double MouseX, MouseY;
     bool mousePressedLastFrame = false;
+
+    struct Tile {
+        unique_ptr<Rect> rect;
+        std::string word;
+        int categoryId = 0;
+        bool isSelected = false;
+        bool isSolved = false;
+    };
+
+    vector<Tile> tiles;
+    vector<std::string> categoryNames;
+    unique_ptr<Shape> submitButton;
+    unique_ptr<Shape> deselectButton;
+
+    int mistakesRemaining = 4;
+    int solvedCount = 0;
+    std::string message = "";
+    bool won = false;
 
     /// @note Call glCheckError() after every OpenGL call to check for errors.
     GLenum glCheckError_(const char *file, int line);
