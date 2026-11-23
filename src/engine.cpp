@@ -3,18 +3,40 @@
 enum state {start, play, over};
 state screen;
 
+struct Tile {
+    unique_ptr<Rect> rect;
+    string word;
+    int catID;
+    bool solved = false;
+    bool selected = false;
+};
+
+vector<Tile> tiles;
+vector<string> categoryNames;
+unique_ptr<Rect> submitButton;
+unique_ptr<Rect> deselectButton;
+int mistakesRemaining = 4;
+int solvedCount = 0;
+string message = "";
+bool won = false;
+
 // Colors
-color originalFill, pressFill, connection1, connection2, connection3, connection4;
+color originalFill, pressFill, connection1, connection2, connection3, connection4, backColor, buttonFill, textDark, textLight;;
 
 Engine::Engine() : keys() {
     this->initWindow();
     this->initShaders();
     this->initShapes();
 
-    originalFill = {0.92f, 0.90f, 0.87f, 1.0f};
-    pressFill.vec = {0.35f, 0.35f, 0.33f, 1.0f};
+    backColor= {1.00f, 1.00f, 1.00f, 1.0f};
+    originalFill= {0.94f, 0.93f, 0.91f, 1.0f};
+    pressFill= {0.35f, 0.35f, 0.33f, 1.0f};
+    buttonFill= {0.20f, 0.20f, 0.20f, 1.0f};
 
-    //TODO: change colors
+    connection1= {0.98f, 0.87f, 0.44f, 1.0f}; // yellow
+    connection2= {0.63f, 0.76f, 0.35f, 1.0f}; // green
+    connection3= {0.69f, 0.77f, 0.94f, 1.0f}; // blue
+    connection4= {0.73f, 0.51f, 0.77f, 1.0f}; // purple
 
 }
 
