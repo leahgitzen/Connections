@@ -98,7 +98,7 @@ public:
     void initShapes();
 
     /// @brief Pushes back a new colored rectangle to the confetti vector.
-    void spawnConfetti();
+    void refreshLayout();
 
     /// @brief Processes input from the user.
     /// @details (e.g. keyboard input, mouse input, etc.)

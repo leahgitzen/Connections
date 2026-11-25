@@ -6,9 +6,9 @@ state screen;
 struct Tile {
     unique_ptr<Rect> rect;
     string word;
-    int catID;
-    bool solved = false;
-    bool selected = false;
+    int categoryId = 0;
+    bool isSolved = false;
+    bool isSelected = false;
 };
 
 struct SolvedGroup {
@@ -233,19 +233,28 @@ void Engine::processInput() {
             }
 
             if (matchCount == 4) {
-                // correct group
-                color catColors[4] = {connection1, connection2, connection3, connection4};
+                string joinedWords = selectedTiles[0]->word + ", " +
+                                     selectedTiles[1]->word + ", " +
+                                     selectedTiles[2]->word + ", " +
+                                     selectedTiles[3]->word;
+
                 for (auto* t : selectedTiles) {
                     t->isSolved = true;
                     t->isSelected = false;
-                    t->rect->setColor(catColors[targetCat]);
                 }
+
+                solvedGroups.push_back(SolvedGroup{
+                    targetCat,
+                    categoryNames[targetCat],
+                    joinedWords,
+                    nullptr
+                });
+
                 solvedCount++;
                 message = "Found: " + categoryNames[targetCat];
+                refreshLayout();
             } else {
-                // incorrect group
                 mistakesRemaining--;
-                // one away
                 int counts[4] = {0, 0, 0, 0};
                 for (auto* t : selectedTiles) counts[t->categoryId]++;
                 bool oneAway = (counts[0] == 3 || counts[1] == 3 || counts[2] == 3 || counts[3] == 3);
@@ -257,86 +266,157 @@ void Engine::processInput() {
     mousePressedLastFrame = mousePressed;
 }
 
-    void Engine::update() {
-        // Calculate delta time
-        float currentFrame = glfwGetTime();
-        deltaTime = currentFrame - lastFrame;
-        lastFrame = currentFrame;
+void Engine::update() {
+    float currentFrame = glfwGetTime();
+    deltaTime = currentFrame - lastFrame;
+    lastFrame = currentFrame;
 
-        if (screen == play) {
-            if (solvedCount == 4) {
-                won = true;
-                screen = over;
-            } else if (mistakesRemaining <= 0) {
-                won = false;
-                screen = over;
-            }
+    if (screen == play) {
+        if (solvedCount == 4) {
+            won = true;
+            screen = over;
+        } else if (mistakesRemaining <= 0) {
+            won = false;
+            screen = over;
         }
     }
+}
 
     void Engine::render() {
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Set background color
-        glClear(GL_COLOR_BUFFER_BIT);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Set background color
+    glClear(GL_COLOR_BUFFER_BIT);
 
-        // Set shader to draw shapes
-        shapeShader.use();
+    // Set shader to draw shapes
+    shapeShader.use();
 
-        // Render differently depending on screen
-        switch (screen) {
-            case start: {
-                string title = "CONNECTIONS";
-                string startPrompt = "Press s to start";
-                fontRenderer->renderText(title, width / 2.0f - (title.length() * 12.0f), height / 2.0f + 30.0f, PROJECTION, 1.0f, vec3{0.1f, 0.1f, 0.1f});
-                fontRenderer->renderText(startPrompt, width / 2.0f - (startPrompt.length() * 9.0f), height / 2.0f - 20.0f, PROJECTION, 0.75f, vec3{0.3f, 0.3f, 0.3f});
-                break;
+    // Render differently depending on screen
+    switch (screen) {
+        case start: {
+            string title = "CONNECTIONS";
+            string startPrompt = "Press s to start";
+            fontRenderer->renderText(title, width / 2.0f - (title.length() * 12.0f), height / 2.0f + 30.0f, PROJECTION, 1.0f, vec3{0.1f, 0.1f, 0.1f});
+            fontRenderer->renderText(startPrompt, width / 2.0f - (startPrompt.length() * 9.0f), height / 2.0f - 20.0f, PROJECTION, 0.75f, vec3{0.3f, 0.3f, 0.3f});
+            break;
+        }
+        case play: {
+            // 1. Draw solved category banners at the top
+            for (const auto& group : solvedGroups) {
+                shapeShader.use();
+                group.banner->setUniforms();
+                group.banner->draw();
+
+                float titleScale = 0.55f;
+                float wordsScale = 0.45f;
+                float titleW = group.title.length() * 12.0f * titleScale;
+                float wordsW = group.wordsLine.length() * 12.0f * wordsScale;
+
+                fontRenderer->renderText(
+                    group.title,
+                    group.banner->getPos().x - (titleW / 2.0f),
+                    group.banner->getPos().y + 6.0f,
+                    PROJECTION, titleScale, vec3{0.1f, 0.1f, 0.1f}
+                );
+                fontRenderer->renderText(
+                    group.wordsLine,
+                    group.banner->getPos().x - (wordsW / 2.0f),
+                    group.banner->getPos().y - 16.0f,
+                    PROJECTION, wordsScale, vec3{0.1f, 0.1f, 0.1f}
+                );
             }
-            case play: {
-                for (const auto& t : tiles) {
-                    shapeShader.use();
-                    t.rect->setUniforms();
-                    t.rect->draw();
 
-                    // center word TODO: fix
-                    float textScale = 0.55f;
-                    float textW = t.word.length() * 12.0f * textScale;
-                    vec3 textColor = t.isSelected ? vec3{1.0f, 1.0f, 1.0f} : vec3{0.1f, 0.1f, 0.1f};
-                    fontRenderer->renderText(t.word, t.rect->getPos().x - (textW / 2.0f), t.rect->getPos().y - 6.0f, PROJECTION, textScale, textColor);
-                }
+            // 2. Draw only remaining unsolved tiles below the solved banners
+            for (const auto& t : tiles) {
+                if (t.isSolved) continue;
 
                 shapeShader.use();
-                submitButton->setUniforms();
-                submitButton->draw();
-                deselectButton->setUniforms();
-                deselectButton->draw();
+                t.rect->setUniforms();
+                t.rect->draw();
 
-                fontRenderer->renderText("SUBMIT", submitButton->getPos().x - 36.0f, submitButton->getPos().y - 6.0f, PROJECTION, 0.5f, vec3{1, 1, 1});
-                fontRenderer->renderText("DESELECT", deselectButton->getPos().x - 48.0f, deselectButton->getPos().y - 6.0f, PROJECTION, 0.5f, vec3{1, 1, 1});
-
-                float statusW = message.length() * 12.0f * 0.6f;
-                fontRenderer->renderText(message, (width / 2.0f) - (statusW / 2.0f), height - 45.0f, PROJECTION, 0.6f, vec3{0.1f, 0.1f, 0.1f});
-
-                string mistakesText = "Mistakes remaining: " + std::to_string(mistakesRemaining);
-                float mistakesW = mistakesText.length() * 12.0f * 0.55f;
-                fontRenderer->renderText(mistakesText, (width / 2.0f) - (mistakesW / 2.0f), 130.0f, PROJECTION, 0.55f, vec3{0.2f, 0.2f, 0.2f});
-                break;
+                // center word TODO: fix
+                float textScale = 0.48f;
+                float textW = t.word.length() * 12.0f * textScale;
+                vec3 textColor = t.isSelected ? vec3{1.0f, 1.0f, 1.0f} : vec3{0.1f, 0.1f, 0.1f};
+                fontRenderer->renderText(
+                    t.word,
+                    t.rect->getPos().x - (textW / 2.0f),
+                    t.rect->getPos().y - 6.0f,
+                    PROJECTION, textScale, textColor
+                );
             }
 
-            case over: {
-                string message = won ? "Splendid! You won!" : "Next time! Out of guesses.";
-                string restart = "Press R to play again";
-                float msgW = message.length() * 12.0f * 0.9f;
-                float resW = restart.length() * 12.0f * 0.6f;
+            // 3. Draw buttons and status text
+            shapeShader.use();
+            submitButton->setUniforms();
+            submitButton->draw();
+            deselectButton->setUniforms();
+            deselectButton->draw();
 
-                fontRenderer->renderText(message, (width / 2.0f) - (msgW / 2.0f), height / 2.0f + 20.0f, PROJECTION, 0.9f, vec3{0.1f, 0.1f, 0.1f});
-                fontRenderer->renderText(restart, (width / 2.0f) - (resW / 2.0f), height / 2.0f - 30.0f, PROJECTION, 0.6f, vec3{0.3f, 0.3f, 0.3f});
-                break;
-            }
+            fontRenderer->renderText("SUBMIT", submitButton->getPos().x - 36.0f, submitButton->getPos().y - 6.0f, PROJECTION, 0.5f, vec3{1, 1, 1});
+            fontRenderer->renderText("DESELECT", deselectButton->getPos().x - 48.0f, deselectButton->getPos().y - 6.0f, PROJECTION, 0.5f, vec3{1, 1, 1});
+
+            float statusW = message.length() * 12.0f * 0.6f;
+            fontRenderer->renderText(message, (width / 2.0f) - (statusW / 2.0f), height - 45.0f, PROJECTION, 0.6f, vec3{0.9f, 0.9f, 0.9f});
+
+            string mistakesText = "Mistakes remaining: " + std::to_string(mistakesRemaining);
+            float mistakesW = mistakesText.length() * 12.0f * 0.55f;
+            fontRenderer->renderText(mistakesText, (width / 2.0f) - (mistakesW / 2.0f), 130.0f, PROJECTION, 0.55f, vec3{0.8f, 0.8f, 0.8f});
+            break;
         }
+        case over: {
+            string endMessage = won ? "Splendid! You won!" : "Next time! Out of guesses.";
+            string restart = "Press R to play again";
+            float msgW = endMessage.length() * 12.0f * 0.9f;
+            float resW = restart.length() * 12.0f * 0.6f;
 
-        glfwSwapBuffers(window);
+            fontRenderer->renderText(endMessage, (width / 2.0f) - (msgW / 2.0f), height / 2.0f + 20.0f, PROJECTION, 0.9f, vec3{0.9f, 0.9f, 0.9f});
+            fontRenderer->renderText(restart, (width / 2.0f) - (resW / 2.0f), height / 2.0f - 30.0f, PROJECTION, 0.6f, vec3{0.7f, 0.7f, 0.7f});
+            break;
+        }
     }
 
-//TODO: update location method
+    glfwSwapBuffers(window);
+}
+
+void Engine::refreshLayout() {
+    float tileW = 140.0f;
+    float tileH = 70.0f;
+    float padding = 12.0f;
+    float gridWidth = (4.0f * tileW) + (3.0f * padding);
+    float gridHeight = (4.0f * tileH) + (3.0f * padding);
+
+    float leftEdge = (width - gridWidth) / 2.0f;
+    float topRowCenterY = (height + gridHeight) / 2.0f - (tileH / 2.0f) + 30.0f;
+
+    color catColors[4] = {connection1, connection2, connection3, connection4};
+
+    // 1. Position solved category banners starting from the top row
+    for (size_t i = 0; i < solvedGroups.size(); ++i) {
+        float bannerCenterX = leftEdge + (gridWidth / 2.0f);
+        float bannerCenterY = topRowCenterY - i * (tileH + padding);
+        solvedGroups[i].banner = make_unique<Rect>(
+            shapeShader,
+            vec2{bannerCenterX, bannerCenterY},
+            vec2{gridWidth, tileH},
+            catColors[solvedGroups[i].catID]
+        );
+    }
+
+    // 2. Position unsolved tiles into the remaining slots below solved banners
+    size_t slotIndex = solvedGroups.size() * 4;
+    for (auto& t : tiles) {
+        if (t.isSolved) continue;
+
+        int row = static_cast<int>(slotIndex / 4);
+        int col = static_cast<int>(slotIndex % 4);
+        float centerX = leftEdge + (tileW / 2.0f) + col * (tileW + padding);
+        float centerY = topRowCenterY - row * (tileH + padding);
+
+        t.rect->setPos(vec2{centerX, centerY});
+        t.rect->setSize(vec2{tileW, tileH});
+        t.rect->setColor(t.isSelected ? pressFill : originalFill);
+        slotIndex++;
+    }
+}
 
 
 
