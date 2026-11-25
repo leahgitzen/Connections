@@ -37,7 +37,6 @@ color originalFill, pressFill, connection1, connection2, connection3, connection
 Engine::Engine() : keys() {
     this->initWindow();
     this->initShaders();
-    this->initShapes();
 
     backColor= {1.00f, 1.00f, 1.00f, 1.0f};
     originalFill= {0.94f, 0.93f, 0.91f, 1.0f};
@@ -49,6 +48,7 @@ Engine::Engine() : keys() {
     connection3= {0.69f, 0.77f, 0.94f, 1.0f}; // blue
     connection4= {0.73f, 0.51f, 0.77f, 1.0f}; // purple
 
+    this->initShapes();
 }
 
 Engine::~Engine() {}
@@ -188,8 +188,9 @@ void Engine::processInput() {
 
     bool mousePressed = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
     vec2 mousePos(MouseX, MouseY);
+    bool clicked = mousePressedLastFrame && !mousePressed;
 
-    if (screen == play && mousePressedLastFrame && !mousePressed) {
+    if (screen == play && clicked) {
         vec2 mousePos(MouseX, MouseY);
 
         int selectedCount = 0;
@@ -205,12 +206,13 @@ void Engine::processInput() {
                 } else if (selectedCount < 4) {
                     t.isSelected = true;
                     t.rect->setColor(pressFill);
+                    selectedCount++;
                 }
             }
         }
     }
 
-    if (deselectButton->isOverlapping(mousePos)) {
+    if (screen == play && clicked && deselectButton->isOverlapping(mousePos)) {
         for (auto& t : tiles) {
             if (!t.isSolved) {
                 t.isSelected = false;
@@ -219,7 +221,7 @@ void Engine::processInput() {
         }
     }
 
-    if (submitButton->isOverlapping(mousePos)) {
+    if (screen == play && clicked && submitButton->isOverlapping(mousePos)) {
         vector<Tile*> selectedTiles;
         for (auto& t : tiles) {
             if (t.isSelected) selectedTiles.push_back(&t);
@@ -265,6 +267,7 @@ void Engine::processInput() {
     }
     mousePressedLastFrame = mousePressed;
 }
+
 
 void Engine::update() {
     float currentFrame = glfwGetTime();
