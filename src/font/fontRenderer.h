@@ -39,6 +39,8 @@ class FontRenderer {
          */
         void renderText(std::string text, float x, float y, const glm::mat4 projection, float scale, glm::vec3 color);
 
+    float getTextWidth(const std::string& text, float scale) const;
+
     private:
         /**
          * @brief The shader to use

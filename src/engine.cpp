@@ -65,8 +65,6 @@ int solvedCount = 0;
 string message = "";
 bool won = false;
 
-// TODO: change ugly font, and probably the word position
-
 // Colors
 color originalFill, pressFill, connection1, connection2, connection3, connection4, backColor, buttonFill, textDark, textLight;;
 
@@ -129,7 +127,8 @@ void Engine::initShaders() {
 
     // Configure text shader and renderer
     textShader = shaderManager->loadShader("../res/shaders/text.vert", "../res/shaders/text.frag", nullptr, "text");
-    fontRenderer = make_unique<FontRenderer>(shaderManager->getShader("text"), "../res/fonts/MxPlus_IBM_BIOS.ttf", 24);
+    //fontRenderer = make_unique<FontRenderer>(shaderManager->getShader("text"), "../res/fonts/MxPlus_IBM_BIOS.ttf", 24);
+    fontRenderer = make_unique<FontRenderer>(shaderManager->getShader("text"),"../res/fonts/Roboto-Bold.ttf",32);
 
     // Set uniforms
     textShader.setVector2f("vertex", vec4(100, 100, .5, .5));
@@ -145,7 +144,7 @@ void Engine::initShapes() {
     message = "Create four groups of four!";
     won = false;
 
-    static vector<Category> allCategories = loadCategories(".../connections_categories.csv");
+    static vector<Category> allCategories = loadCategories("../connections_categories.csv");
 
     std::random_device rd;
     std::mt19937 g(rd());
@@ -161,21 +160,6 @@ void Engine::initShapes() {
     }
 
     std::shuffle(wordPool.begin(), wordPool.end(), g);
-
-    // categoryNames = {
-    //     "PROGRAMMING LANGUAGES",
-    //     "THINGS THAT ARE RED",
-    //     "PLANETS",
-    //     "COFFEE DRINKS"
-    // };
-    //
-    // // TODO: has to be sighted (?) may change
-    // std::vector<std::pair<std::string, int>> wordPool = {
-    //     {"C++", 0}, {"PYTHON", 0}, {"JAVA", 0}, {"RUST", 0},
-    //     {"APPLE", 1}, {"RUBY", 1}, {"MARS", 1}, {"CHERRY", 1},
-    //     {"VENUS", 2}, {"EARTH", 2}, {"SATURN", 2}, {"URANUS", 2},
-    //     {"LATTE", 3}, {"MOCHA", 3}, {"ESPRESSO", 3}, {"CORTADO", 3}
-    // };
 
     float tileW = 140.0f;
     float tileH = 70.0f;
@@ -385,13 +369,13 @@ void Engine::update() {
                 t.rect->setUniforms();
                 t.rect->draw();
 
-                // center word TODO: fix
+                // center word
                 float textScale = 0.48f;
-                float textW = t.word.length() * 12.0f * textScale;
+                float textW = fontRenderer->getTextWidth(t.word, textScale);
                 vec3 textColor = t.isSelected ? vec3{1.0f, 1.0f, 1.0f} : vec3{0.1f, 0.1f, 0.1f};
                 fontRenderer->renderText(
                     t.word,
-                    t.rect->getPos().x - (textW / 2.0f),
+                    t.rect->getPos().x - (textW * 0.5f),
                     t.rect->getPos().y - 6.0f,
                     PROJECTION, textScale, textColor
                 );

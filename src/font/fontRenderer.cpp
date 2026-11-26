@@ -69,6 +69,18 @@ void FontRenderer::renderText(std::string text, float x, float y, const glm::mat
         x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
     }
 
+
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+float FontRenderer::getTextWidth(const std::string& text, float scale) const {
+    float width = 0.0f;
+    for (char c : text) {
+        auto it = font.find(c);
+        if (it != font.end()) {
+            width += static_cast<float>(it->second.Advance >> 6) * scale;
+        }
+    }
+    return width;
 }
