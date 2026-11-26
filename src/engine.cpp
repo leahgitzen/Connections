@@ -62,6 +62,9 @@ unique_ptr<Rect> submitButton;
 unique_ptr<Rect> deselectButton;
 int mistakesRemaining = 4;
 int solvedCount = 0;
+bool pendingWin = false;
+float winDelayTimer = 0.0f;
+const float WIN_DISPLAY_DURATION = 1.5f;
 string message = "";
 bool won = false;
 
@@ -72,7 +75,7 @@ Engine::Engine() : keys() {
     this->initWindow();
     this->initShaders();
 
-    backColor= {1.00f, 1.00f, 1.00f, 1.0f};
+    backColor= {0.96f, 0.90f, 0.78f, 1.0f};
     originalFill= {0.94f, 0.93f, 0.91f, 1.0f};
     pressFill= {0.35f, 0.35f, 0.33f, 1.0f};
     buttonFill= {0.20f, 0.20f, 0.20f, 1.0f};
@@ -141,6 +144,8 @@ void Engine::initShapes() {
     solvedGroups.clear();
     mistakesRemaining = 4;
     solvedCount = 0;
+    pendingWin = false;
+    winDelayTimer = 0.0f;
     message = "Create four groups of four!";
     won = false;
 
@@ -279,7 +284,7 @@ void Engine::processInput() {
                     t->isSelected = false;
                 }
 
-                solvedGroups.push_back(SolvedGroup{
+                solvedGroups.push_back(SolvedGroup {
                     targetCat,
                     categoryNames[targetCat],
                     joinedWords,
@@ -289,6 +294,11 @@ void Engine::processInput() {
                 solvedCount++;
                 message = "Found: " + categoryNames[targetCat];
                 refreshLayout();
+                if (solvedCount == 4) {
+                    won = true;
+                    pendingWin = true;
+                    winDelayTimer = WIN_DISPLAY_DURATION;
+                }
             } else {
                 mistakesRemaining--;
                 int counts[4] = {0, 0, 0, 0};
@@ -309,14 +319,27 @@ void Engine::update() {
     lastFrame = currentFrame;
 
     if (screen == play) {
-        if (solvedCount == 4) {
-            won = true;
-            screen = over;
+        if (pendingWin) {
+            winDelayTimer -= deltaTime;
+            if (winDelayTimer <= 0.0f) {
+                pendingWin = false;
+                screen = over;
+            }
         } else if (mistakesRemaining <= 0) {
             won = false;
             screen = over;
         }
     }
+
+    // if (screen == play) {
+    //     if (solvedCount == 4) {
+    //         won = true;
+    //         screen = over;
+    //     } else if (mistakesRemaining <= 0) {
+    //         won = false;
+    //         screen = over;
+    //     }
+    // }
 }
 
     void Engine::render() {
