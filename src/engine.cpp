@@ -1,5 +1,8 @@
 #include "engine.h"
 
+#include <fstream>
+#include <sstream>
+
 enum state {start, play, over};
 state screen;
 
@@ -17,6 +20,39 @@ struct SolvedGroup {
     string wordsLine;
     unique_ptr<Rect> banner;
 };
+
+struct Category {
+    string title;
+    vector<string> words;
+};
+
+static vector<Category> loadCategories(const string& path) {
+    vector<Category> all;
+    ifstream file(path);
+    if (!file.is_open()) {
+        cout << "Could not open " << path << endl;
+        return all;
+    }
+
+    string line;
+    while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back(); // Windows line endings
+        if (line.empty() || line[0] == '#') continue;              // skip blanks/comments
+
+        stringstream ss(line);
+        string field;
+        vector<string> fields;
+        while (getline(ss, field, ',')) fields.push_back(field);
+
+        if (fields.size() != 5) continue;                          // title + 4 words
+
+        Category c;
+        c.title = fields[0];
+        c.words.assign(fields.begin() + 1, fields.end());
+        all.push_back(c);
+    }
+    return all;
+}
 
 vector<SolvedGroup> solvedGroups;
 
@@ -103,29 +139,43 @@ void Engine::initShaders() {
 
 void Engine::initShapes() {
     tiles.clear();
+    solvedGroups.clear();
     mistakesRemaining = 4;
     solvedCount = 0;
     message = "Create four groups of four!";
     won = false;
 
-    categoryNames = {
-        "PROGRAMMING LANGUAGES",
-        "THINGS THAT ARE RED",
-        "PLANETS",
-        "COFFEE DRINKS"
-    };
-
-    // TODO: has to be sighted (?) may change
-    std::vector<std::pair<std::string, int>> wordPool = {
-        {"C++", 0}, {"PYTHON", 0}, {"JAVA", 0}, {"RUST", 0},
-        {"APPLE", 1}, {"RUBY", 1}, {"MARS", 1}, {"CHERRY", 1},
-        {"VENUS", 2}, {"EARTH", 2}, {"SATURN", 2}, {"URANUS", 2},
-        {"LATTE", 3}, {"MOCHA", 3}, {"ESPRESSO", 3}, {"CORTADO", 3}
-    };
+    static vector<Category> allCategories = loadCategories(".../connections_categories.csv");
 
     std::random_device rd;
     std::mt19937 g(rd());
+
+    vector<Category> pool = allCategories;
+    std::shuffle(pool.begin(), pool.end(), g);
+
+    categoryNames.clear();
+    std::vector<std::pair<std::string, int>> wordPool;
+    for (int i = 0; i < 4 && i < (int)pool.size(); ++i) {
+        categoryNames.push_back(pool[i].title);
+        for (const auto& w : pool[i].words) wordPool.push_back({w, i});
+    }
+
     std::shuffle(wordPool.begin(), wordPool.end(), g);
+
+    // categoryNames = {
+    //     "PROGRAMMING LANGUAGES",
+    //     "THINGS THAT ARE RED",
+    //     "PLANETS",
+    //     "COFFEE DRINKS"
+    // };
+    //
+    // // TODO: has to be sighted (?) may change
+    // std::vector<std::pair<std::string, int>> wordPool = {
+    //     {"C++", 0}, {"PYTHON", 0}, {"JAVA", 0}, {"RUST", 0},
+    //     {"APPLE", 1}, {"RUBY", 1}, {"MARS", 1}, {"CHERRY", 1},
+    //     {"VENUS", 2}, {"EARTH", 2}, {"SATURN", 2}, {"URANUS", 2},
+    //     {"LATTE", 3}, {"MOCHA", 3}, {"ESPRESSO", 3}, {"CORTADO", 3}
+    // };
 
     float tileW = 140.0f;
     float tileH = 70.0f;

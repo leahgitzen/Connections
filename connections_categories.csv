@@ -1,0 +1,36 @@
+ID,Category,Theme_Type,Difficulty,Word_1,Word_2,Word_3,Word_4
+1,THINGS THAT ARE RED,Color / Attribute,Yellow (Straightforward),FIRE TRUCK,STRAWBERRY,STOP SIGN,CARDINAL
+2,PALINDROMES,Wordplay / Spelling,Green (Medium),KAYAK,LEVEL,RADAR,CIVIC
+3,WORDS BEFORE 'BOARD',Compound Words / Fill-in-the-Blank,Blue (Tricky),CHALK,SURF,KEY,SKATE
+4,HOMOPHONES OF NUMBERS,Wordplay / Phonetics,Purple (Devious),WON,TOO,FOR,ATE
+5,TYPES OF PASTA,Food & Drink,Yellow (Straightforward),PENNE,FUSILLI,RIGATONI,FARFALLE
+6,PARTS OF A BOOK,Objects & Anatomy,Yellow (Straightforward),SPINE,COVER,INDEX,CHAPTER
+7,THINGS WITH TEETH,Shared Feature,Green (Medium),COMB,GEAR,SAW,ZIPPER
+8,CLASSIC BOARD GAMES,Pop Culture / Games,Yellow (Straightforward),CLUE,RISK,SORRY,MONOPOLY
+9,PLANETS IN OUR SOLAR SYSTEM,Science / Nature,Yellow (Straightforward),MARS,VENUS,SATURN,NEPTUNE
+10,WORDS AFTER 'BLACK',Compound Words / Fill-in-the-Blank,Blue (Tricky),BIRD,JACK,SMITH,OUT
+11,ANAGRAMS OF 'STOP',Wordplay / Spelling,Purple (Devious),POST,POTS,SPOT,TOPS
+12,UNITS OF MEASUREMENT,Science / Math,Green (Medium),METER,GRAM,LITER,SECOND
+13,THINGS THAT BOUNCE,Action / Behavior,Green (Medium),CHECK,BASKETBALL,TRAMPOLINE,IDEA
+14,CARD GAMES,Games & Recreation,Yellow (Straightforward),POKER,BRIDGE,HEARTS,SPADES
+15,SHADES OF BLUE,Color / Attribute,Green (Medium),NAVY,COBALT,TEAL,AZURE
+16,WORDS WITH SILENT 'K',Wordplay / Spelling,Blue (Tricky),KNIGHT,KNIFE,KNEE,KNOT
+17,THINGS IN A TOOLBOX,Objects & Tools,Yellow (Straightforward),HAMMER,WRENCH,PLIERS,LEVEL
+18,MUSICAL INSTRUMENTS,Arts & Music,Yellow (Straightforward),CELLO,FLUTE,TRUMPET,DRUMS
+19,HIDDEN ANIMALS AT THE START,Wordplay / Hidden Words,Purple (Devious),CATALOG,DOGMATIC,COWARD,ANTHEM
+20,TYPES OF CLOUDS,Science / Nature,Blue (Tricky),CIRRUS,CUMULUS,STRATUS,NIMBUS
+21,THINGS YOU CAN CATCH,Idioms / Polysemy,Blue (Tricky),COLD,DRIFT,FLIGHT,FEELINGS
+22,FRUITS WITH PITS,Food & Drink,Green (Medium),PEACH,PLUM,CHERRY,APRICOT
+23,WORDS BEFORE 'TIME',Compound Words / Fill-in-the-Blank,Blue (Tricky),PRIME,OVER,HALF,SHOW
+24,GREEK LETTERS,Language / Symbols,Green (Medium),ALPHA,BETA,GAMMA,DELTA
+25,THINGS THAT HAVE RINGS,Shared Feature,Blue (Tricky),SATURN,TREE,CIRCUS,ONION
+26,COFFEE DRINKS,Food & Drink,Yellow (Straightforward),LATTE,ESPRESSO,MOCHA,AMERICANO
+27,CHESS PIECES,Games & Recreation,Yellow (Straightforward),PAWN,ROOK,BISHOP,KNIGHT
+28,WORDS ENDING IN DOUBLE LETTERS,Wordplay / Spelling,Purple (Devious),BALLOON,COFFEE,SUCCESS,TATTOO
+29,TYPES OF TREES,Science / Nature,Yellow (Straightforward),OAK,MAPLE,PINE,BIRCH
+30,THINGS YOU CAN BREAK,Idioms / Polysemy,Green (Medium),RECORD,PROMISE,SILENCE,HABIT
+31,CURRENCY SYMBOLS / NAMES,Finance / World,Green (Medium),DOLLAR,EURO,YEN,POUND
+32,WORDS AFTER 'FIRE',Compound Words / Fill-in-the-Blank,Blue (Tricky),FLY,PLACE,WORKS,ARM
+33,FABRICS & TEXTILES,Materials,Yellow (Straightforward),DENIM,SILK,VELVET,LINEN
+34,THINGS WITH HANDS,Shared Feature,Green (Medium),CLOCK,WATCH,POKER GAME,APPLAUSE
+35,MOVIES DIRECTED BY CHRISTOPHER NOLAN,Pop Culture / Film,Blue (Tricky),INCEPTION,MEMENTO,TENET,DUNKIRK
