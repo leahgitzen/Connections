@@ -331,8 +331,15 @@ void Engine::update() {
         case start: {
             string title = "CONNECTIONS";
             string startPrompt = "Press s to start";
-            fontRenderer->renderText(title, width / 2.0f - (title.length() * 12.0f), height / 2.0f + 30.0f, PROJECTION, 1.0f, vec3{0.1f, 0.1f, 0.1f});
-            fontRenderer->renderText(startPrompt, width / 2.0f - (startPrompt.length() * 9.0f), height / 2.0f - 20.0f, PROJECTION, 0.75f, vec3{0.3f, 0.3f, 0.3f});
+
+            float titleScale = 1.0f;
+            float promptScale = 0.75f;
+
+            float titleW = fontRenderer->getTextWidth(title, titleScale);
+            float promptW = fontRenderer->getTextWidth(startPrompt, promptScale);
+
+            fontRenderer->renderText(title, (width * 0.5f) - (titleW * 0.5f), (height * 0.5f) + 30.0f, PROJECTION, titleScale, vec3{0.95f, 0.95f, 0.95f});
+            fontRenderer->renderText(startPrompt, (width * 0.5f) - (promptW * 0.5f), (height * 0.5f) - 20.0f, PROJECTION, promptScale, vec3{0.75f, 0.75f, 0.75f});
             break;
         }
         case play: {
