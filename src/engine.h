@@ -55,6 +55,7 @@ private:
     double MouseX, MouseY;
     bool mousePressedLastFrame = false;
 
+    // word tile
     struct Tile {
         unique_ptr<Rect> rect;
         std::string word;
@@ -63,11 +64,13 @@ private:
         bool isSolved = false;
     };
 
+    // tiles
     vector<Tile> tiles;
     vector<std::string> categoryNames;
     unique_ptr<Shape> submitButton;
     unique_ptr<Shape> deselectButton;
 
+    // game statistics
     int mistakesRemaining = 4;
     int solvedCount = 0;
     std::string message = "";

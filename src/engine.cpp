@@ -330,16 +330,6 @@ void Engine::update() {
             screen = over;
         }
     }
-
-    // if (screen == play) {
-    //     if (solvedCount == 4) {
-    //         won = true;
-    //         screen = over;
-    //     } else if (mistakesRemaining <= 0) {
-    //         won = false;
-    //         screen = over;
-    //     }
-    // }
 }
 
     void Engine::render() {
@@ -366,7 +356,7 @@ void Engine::update() {
             break;
         }
         case play: {
-            // 1. Draw solved category banners at the top
+            // draw solved category banners at the top
             for (const auto& group : solvedGroups) {
                 shapeShader.use();
                 group.banner->setUniforms();
@@ -391,7 +381,7 @@ void Engine::update() {
                 );
             }
 
-            // 2. Draw only remaining unsolved tiles below the solved banners
+            // draw only remaining unsolved tiles below the solved banners
             for (const auto& t : tiles) {
                 if (t.isSolved) continue;
 
@@ -411,7 +401,7 @@ void Engine::update() {
                 );
             }
 
-            // 3. Draw buttons and status text
+            // draw buttons and status text
             shapeShader.use();
             submitButton->setUniforms();
             submitButton->draw();
@@ -429,6 +419,7 @@ void Engine::update() {
             fontRenderer->renderText(mistakesText, (width / 2.0f) - (mistakesW / 2.0f), 130.0f, PROJECTION, 0.55f, vec3{0.8f, 0.8f, 0.8f});
             break;
         }
+            // game over
         case over: {
             string endMessage = won ? "Splendid! You won!" : "Next time! Out of guesses.";
             string restart = "Press R to play again";
@@ -444,6 +435,7 @@ void Engine::update() {
     glfwSwapBuffers(window);
 }
 
+// refreshing the game layout
 void Engine::refreshLayout() {
     float tileW = 140.0f;
     float tileH = 70.0f;
@@ -456,7 +448,7 @@ void Engine::refreshLayout() {
 
     color catColors[4] = {connection1, connection2, connection3, connection4};
 
-    // 1. Position solved category banners starting from the top row
+    // position solved category banners starting from the top row
     for (size_t i = 0; i < solvedGroups.size(); ++i) {
         float bannerCenterX = leftEdge + (gridWidth / 2.0f);
         float bannerCenterY = topRowCenterY - i * (tileH + padding);
@@ -468,7 +460,7 @@ void Engine::refreshLayout() {
         );
     }
 
-    // 2. Position unsolved tiles into the remaining slots below solved banners
+    // position unsolved tiles into the remaining slots below solved banners
     size_t slotIndex = solvedGroups.size() * 4;
     for (auto& t : tiles) {
         if (t.isSolved) continue;
