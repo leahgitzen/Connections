@@ -14,3 +14,4 @@ If I were to expand the program, I would want the rounded rectangles like in rea
 I asked gemini to generate the csv of connections I used and edited it to my liking.
 
 ## Grade I think I deserve
+I think that I deserve at least 80 points on this project. I'm really proud of it and worked really hard on it and I feel that it is a good representation of the things that I have learned in this module.
