@@ -1,17 +1,11 @@
-# M4OEP-lgitzen
+# Connections
 Leah Gitzen
 
-## Summary and Concepts used
-I made a dupe of the NYT games connections. I used the graphics topics we discussed in class to add a visual interface to the program.
+## Languages used
+I used C++ to remake the game Connections on the New York Times
 
-## Known Bugs
-I actually don't see any bugs in the program, other than some stylistic choices
-
-## How could I expand the program
-If I were to expand the program, I would want the rounded rectangles like in real connections and I would like the tiles to move the same way real connections does. I also want to generate more than 35 connection choices.
+## Functionality
+This program allows users to interact with the a graphic that makes connections of 4 like groups. It starts as 4x4 matrix of randomly placed tiles. Once a match of 4 is made, it is marked as completed and moved to the top of the matrix. The program allows the user to deselect all of the selected tiles and allows for a total of 4 mistakes. Once a mistake is made, the user now has one less mistake allowed. If the user selects 3 of 4 correct answers, the program tells the user that they are one away from making a connection. No installations outside of a way to run C++ are required.
 
 ## Citations
-I asked gemini to generate the csv of connections I used and edited it to my liking.
-
-## Grade I think I deserve
-I think that I deserve at least 80 points on this project. I'm really proud of it and worked really hard on it and I feel that it is a good representation of the things that I have learned in this module.
+I asked gemini to generate the csv of connections I used and edited it to my liking. I also made this project for Lisa Dion's CS2300 class during my junior year of undergrad at the University of Vermont.
